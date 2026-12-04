@@ -1,6 +1,5 @@
 const body = document.body;
 
-// Apply saved theme immediately to avoid flash
 const addThemeClass = (bodyClass, btnClass) => {
   body.classList.remove("light", "dark");
   body.classList.add(bodyClass);
@@ -15,7 +14,6 @@ const getBodyTheme = localStorage.getItem("portfolio-theme");
 const getBtnTheme = localStorage.getItem("portfolio-btn-theme");
 addThemeClass(getBodyTheme || "dark", getBtnTheme || "fa-sun");
 
-// The header is static HTML (no fetch), so wire the theme toggle directly.
 const btnTheme = document.getElementById("btn-theme").closest("button");
 
 const isDark = () => body.classList.contains("dark");
@@ -26,59 +24,57 @@ const setTheme = (bodyClass, btnClass) => {
   localStorage.setItem("portfolio-btn-theme", btnClass);
 };
 
-// Reconcile the icon with the active theme on load.
 setTheme(isDark() ? "dark" : "light", isDark() ? "fa-sun" : "fa-moon");
 
 btnTheme.addEventListener("click", () =>
   isDark() ? setTheme("light", "fa-moon") : setTheme("dark", "fa-sun"),
 );
 
-window.addEventListener("scroll", () => {
-  const btnScrollTop = document.querySelector(".scroll-top");
-  if (btnScrollTop) {
-    if (window.scrollY > 500) {
-      btnScrollTop.style.display = "block";
-    } else {
-      btnScrollTop.style.display = "none";
-    }
-  }
-});
+const el =(tag, className) => {
+  const node = document.createElement(tag);
+  node.className = className;
+  return node;
+};
 
-const scrollArrow = document.createElement("div");
-scrollArrow.className = "scroll-arrow";
+const scrollArrow = el("div", "scroll-arrow");
+const scrollContainer = el("div", "scroll-container");
+const scrollTop = el("div", "scroll-top");
+const btnScrollTop = el("button", "btn btn--icon scroll-top-btn");
+btnScrollTop.type = "button";
+btnScrollTop.setAttribute("aria-label", "Scroll up");
+const scrollIcon = el("i", "fas fa-arrow-up");
+scrollIcon.setAttribute("aria-hidden", "true");
+
+btnScrollTop.appendChild(scrollIcon);
+scrollTop.appendChild(btnScrollTop);
+scrollContainer.appendChild(scrollTop);
+scrollArrow.appendChild(scrollContainer);
 document.body.appendChild(scrollArrow);
 
-fetch("/assets/scroll.html")
-  .then((response) => response.text())
-  .then((scrollData) => {
-    scrollArrow.innerHTML = scrollData;
+btnScrollTop.addEventListener("click", () =>
+  window.scrollTo({ top: 0, behavior: "smooth" }),
+);
 
-    const btnScrollTop = document.querySelector(".scroll-top-btn");
-    if (btnScrollTop) {
-      btnScrollTop.addEventListener("click", () =>
-        window.scrollTo({ top: 0, behavior: "smooth" }),
-      );
-    }
-  })
-  .catch((error) => console.error("Error loading scroll:", error));
+window.addEventListener("scroll", () => {
+  scrollTop.style.display = window.scrollY > 500 ? "block" : "none";
+});
 
-// Load KaTeX on pages that have math
 if (document.querySelector('.post-content')) {
   const katexCSS = document.createElement('link');
   katexCSS.rel = 'stylesheet';
-  katexCSS.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
-  katexCSS.integrity = 'sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+';
+  katexCSS.href = 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css';
+  katexCSS.integrity = 'sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG';
   katexCSS.crossOrigin = 'anonymous';
   document.head.appendChild(katexCSS);
 
   const katexScript = document.createElement('script');
-  katexScript.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
-  katexScript.integrity = 'sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg';
+  katexScript.src = 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js';
+  katexScript.integrity = 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE';
   katexScript.crossOrigin = 'anonymous';
   katexScript.onload = function () {
     const autoRender = document.createElement('script');
-    autoRender.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js';
-    autoRender.integrity = 'sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk';
+    autoRender.src = 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js';
+    autoRender.integrity = 'sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz';
     autoRender.crossOrigin = 'anonymous';
     autoRender.onload = function () {
       renderMathInElement(document.body, {
@@ -96,7 +92,6 @@ if (document.querySelector('.post-content')) {
   document.head.appendChild(katexScript);
 }
 
-// Load blog dates and titles from posts and populate them
 const blogLinks = document.querySelectorAll(
   '.blog__list-item a[href^="/blog/"]',
 );
@@ -111,7 +106,6 @@ blogLinks.forEach((link) => {
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, "text/html");
 
-      // Get title
       const h1 = doc.querySelector("h1.title");
       if (h1) {
         const title = h1.textContent.trim();
@@ -121,7 +115,6 @@ blogLinks.forEach((link) => {
         }
       }
 
-      // Get date
       const h3 = doc.querySelector("h3.date");
       if (h3) {
         const date = h3.textContent.trim();
