@@ -303,6 +303,9 @@ main {
   color: var(--clr-fg-alt);
   transition: color 0.2s ease;
 }
+.light .home-nav__link {
+  color: var(--clr-fg);
+}
 .home-nav__link::before {
   content: "";
   position: absolute;
